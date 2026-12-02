@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lodge chat</title>
+<meta name="theme-color" content="#0B4F3F">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F7F4;--surface:#FFFFFF;--ink:#10261F;--muted:#4B6158;--line:#D3E2DA;
+  --green:#0B4F3F;--green-2:#14735B;--on-green:#F2FAF6;--gold:#8A6414;--gold-bg:#F6EBCB;
+  --mine:#D9EFE5;--bad:#A32A2A;
+  --serif:"Amiri","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--bg:#0A1814;--surface:#11241E;--ink:#E4F0EA;--muted:#9DB5AA;--line:#244237;
+    --green:#0E3F33;--green-2:#5FD3A8;--gold:#E3BC5C;--gold-bg:#2E2610;--mine:#17402F;--bad:#F28B8B}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.6rem}
+p{margin:0 0 1em}
+a{color:var(--green-2)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.bar{background:var(--green);color:var(--on-green);flex:none}
+.bar .in{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 14px;max-width:760px;margin:0 auto;width:100%}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.2rem}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;border:2px solid transparent;font:600 1rem var(--sans);cursor:pointer;text-decoration:none}
+.btn-solid{background:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.btn-solid{background:var(--green-2);color:#06201A}}
+.btn-out{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-sm{min-height:34px;padding:0 12px;font-size:.9rem;border-radius:8px}
+.bar .btn-sm{border-color:rgba(255,255,255,.4);color:var(--on-green)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.page{max-width:460px;margin:0 auto;padding:28px 18px;width:100%;overflow:auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:14px}
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=email],input[type=password],select,textarea{
+  width:100%;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--green-2)}
+.switch{display:flex;gap:6px;margin-bottom:14px}
+.switch button{flex:1;min-height:44px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:600 1rem var(--sans);cursor:pointer}
+.switch button.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.switch button.on{background:var(--green-2);border-color:var(--green-2);color:#06201A}}
+.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.hint{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+
+/* chat layout */
+#chat{flex:1;display:flex;flex-direction:column;min-height:0;max-width:760px;width:100%;margin:0 auto}
+.rooms{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.rooms button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 .95rem var(--sans);cursor:pointer}
+.rooms button.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.rooms button.on{background:var(--green-2);border-color:var(--green-2);color:#06201A}}
+.rule{background:var(--gold-bg);color:var(--ink);padding:8px 14px;font-size:.88rem;flex:none;display:flex;justify-content:space-between;gap:10px}
+.rule button{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;flex:none}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.day{align-self:center;font-size:.8rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 12px;margin:6px 0}
+.msg{max-width:84%;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--mine);border-radius:14px 14px 4px 14px}
+.msg .who{font-weight:700;font-size:.85rem;color:var(--green-2)}
+.msg .badge{font-size:.7rem;font-weight:700;background:var(--gold-bg);color:var(--gold);border-radius:99px;padding:1px 8px;margin-left:6px}
+.msg .txt{white-space:pre-wrap}
+.msg .meta{display:flex;gap:10px;justify-content:flex-end;align-items:center;font-size:.75rem;color:var(--muted);margin-top:2px}
+.msg .meta button{background:none;border:0;color:var(--bad);font:inherit;font-size:.75rem;cursor:pointer;padding:2px}
+.empty{text-align:center;color:var(--muted);margin:auto;padding:20px}
+.composer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.composer textarea{min-height:46px;max-height:130px;resize:none;flex:1}
+.composer .btn{min-height:46px}
+.note{padding:12px 14px;text-align:center;color:var(--muted);border-top:1px solid var(--line);flex:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:.95rem;z-index:50;max-width:90%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="in">
+    <span class="brand">Lodge chat</span>
+    <div class="acts">
+      <a class="btn btn-sm btn-out" href="index.html">Site</a>
+      <button class="btn btn-sm btn-out" id="outBtn" type="button" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- Not set up -->
+<div class="page" id="vSetup" hidden>
+  <h2>Chat is not set up yet</h2>
+  <p>The chat needs a free Firebase project. Follow <strong>FIREBASE-SETUP.md</strong>, paste your settings into <strong>firebase.js</strong>, then reload this page.</p>
+</div>
+
+<!-- Sign in / join -->
+<div class="page" id="vAuth" hidden>
+  <h2>Chat with the lodge</h2>
+  <p class="muted">For corps members and executives. New members are approved by the executives before they can chat.</p>
+  <div class="panel">
+    <div class="switch" role="tablist">
+      <button type="button" id="swIn" class="on">Sign in</button>
+      <button type="button" id="swJoin">Join</button>
+    </div>
+
+    <form id="inForm" class="grid" novalidate>
+      <div><label for="inEmail">Email</label><input id="inEmail" type="email" autocomplete="username" required></div>
+      <div><label for="inPw">Password</label><input id="inPw" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-solid" type="submit">Sign in</button>
+      <button class="btn btn-out" type="button" id="forgot">I forgot my password</button>
+    </form>
+
+    <form id="joinForm" class="grid" hidden novalidate>
+      <div><label for="jName">Your name</label><input id="jName" type="text" maxlength="40" autocomplete="name" required>
+        <p class="hint">This name shows next to your messages.</p></div>
+      <div><label for="jGender">Brother or sister</label>
+        <select id="jGender" required><option value="">Choose one</option><option>Brother</option><option>Sister</option></select></div>
+      <div><label for="jPhone">Phone (WhatsApp)</label><input id="jPhone" type="tel" inputmode="tel" autocomplete="tel">
+        <p class="hint">Helps the executives confirm who you are.</p></div>
+      <div><label for="jEmail">Email</label><input id="jEmail" type="email" autocomplete="email" required></div>
+      <div><label for="jPw">Password (6 or more characters)</label><input id="jPw" type="password" autocomplete="new-password" minlength="6" required></div>
+      <label class="check"><input type="checkbox" id="jAgree"> I will keep the chat respectful and follow the lodge rules</label>
+      <button class="btn btn-solid" type="submit">Join and wait for approval</button>
+    </form>
+    <p class="err" id="authErr" role="alert"></p>
+  </div>
+</div>
+
+<!-- Finish joining (signed in but no member record) -->
+<div class="page" id="vFinish" hidden>
+  <h2>Finish joining</h2>
+  <p class="muted">Tell us who you are. The executives will approve you after that.</p>
+  <div class="panel">
+    <form id="finishForm" class="grid" novalidate>
+      <div><label for="fName">Your name</label><input id="fName" type="text" maxlength="40" required></div>
+      <div><label for="fGender">Brother or sister</label>
+        <select id="fGender" required><option value="">Choose one</option><option>Brother</option><option>Sister</option></select></div>
+      <div><label for="fPhone">Phone (WhatsApp)</label><input id="fPhone" type="tel" inputmode="tel"></div>
+      <button class="btn btn-solid" type="submit">Send for approval</button>
+      <p class="err" id="finishErr" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- Pending -->
+<div class="page" id="vPending" hidden>
+  <h2>Waiting for approval</h2>
+  <p>Jazakallahu khayran for joining. The executives will approve you soon. This page updates by itself when you are in.</p>
+  <p class="muted small">Want to speed it up? Message the executives on WhatsApp from the main site.</p>
+</div>
+
+<!-- Blocked -->
+<div class="page" id="vBlocked" hidden>
+  <h2>Chat access removed</h2>
+  <p>The executives have removed your chat access. Please contact them directly if you think this is a mistake.</p>
+</div>
+
+<!-- Chat -->
+<div id="chat" hidden>
+  <div class="rooms" id="rooms"></div>
+  <div class="rule" id="ruleBar"><span>Be respectful. No backbiting, no insults, and no private details. Questions for the executives go in the executives room.</span><button type="button" id="ruleClose">Hide</button></div>
+  <div id="msgs" aria-live="polite"></div>
+  <div class="note" id="mutedNote" hidden>You are muted for now. You can read messages but not send them.</div>
+  <form class="composer" id="composer">
+    <textarea id="msgBox" rows="1" maxlength="500" placeholder="Write a message" aria-label="Message"></textarea>
+    <button class="btn btn-solid" type="submit" id="sendBtn">Send</button>
+  </form>
+</div>
+
+<script type="module">
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+let fb = null;
+try { fb = await import("./firebase.js"); } catch { fb = null; }
+
+const views = { setup: $("#vSetup"), auth: $("#vAuth"), finish: $("#vFinish"), pending: $("#vPending"), blocked: $("#vBlocked"), chat: $("#chat") };
+function show(v){
+  for (const k in views) views[k].hidden = (k !== v);
+  $("#outBtn").hidden = (v === "auth" || v === "setup");
+}
+
+const ROOM_LABEL = { brothers: "Brothers", sisters: "Sisters", executives: "Ask the executives" };
+let joining = false;
+let unsubMember = null, unsubMsgs = null;
+let session = null;
+let sessionKey = "";
+let room = null;
+
+/* ---------- Sign in / join ---------- */
+$("#swIn").addEventListener("click", () => switchForm(false));
+$("#swJoin").addEventListener("click", () => switchForm(true));
+function switchForm(join){
+  $("#swIn").classList.toggle("on", !join); $("#swJoin").classList.toggle("on", join);
+  $("#inForm").hidden = join; $("#joinForm").hidden = !join; $("#authErr").textContent = "";
+}
+
+$("#inForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#authErr"); err.textContent = "";
+  try { await fb.signInWithEmailAndPassword(fb.auth, $("#inEmail").value.trim(), $("#inPw").value); }
+  catch { err.textContent = "Wrong email or password. Try again, or join if you are new."; }
+});
+$("#forgot").addEventListener("click", async () => {
+  const email = $("#inEmail").value.trim(); const err = $("#authErr");
+  if (!email){ err.textContent = "Type your email first, then tap this again."; return; }
+  try { await fb.sendPasswordResetEmail(fb.auth, email); err.textContent = ""; toast("Password reset email sent"); }
+  catch { err.textContent = "Could not send the reset email. Check the address."; }
+});
+
+$("#joinForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#authErr"); err.textContent = "";
+  const name = $("#jName").value.trim(), gender = $("#jGender").value;
+  const email = $("#jEmail").value.trim(), pw = $("#jPw").value;
+  if (!name || !gender || !email){ err.textContent = "Fill in your name, gender, and email."; return; }
+  if (pw.length < 6){ err.textContent = "Use a password with at least 6 characters."; return; }
+  if (!$("#jAgree").checked){ err.textContent = "Tick the box to agree to keep the chat respectful."; return; }
+  joining = true;
+  try{
+    const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, pw);
+    await fb.setDoc(fb.doc(fb.db, "members", cred.user.uid), {
+      name, gender, phone: $("#jPhone").value.trim(), status: "pending", createdAt: fb.serverTimestamp()
+    });
+    try { await fb.updateProfile(cred.user, { displayName: name }); } catch {}
+    joining = false;
+    route(cred.user);
+  }catch(ex){
+    joining = false;
+    console.error(ex);
+    err.textContent = (ex && ex.code === "auth/email-already-in-use")
+      ? "That email already has an account. Use Sign in instead."
+      : "Could not create your account. Check your details and internet.";
+  }
+});
+
+$("#finishForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#finishErr"); err.textContent = "";
+  const name = $("#fName").value.trim(), gender = $("#fGender").value;
+  if (!name || !gender){ err.textContent = "Fill in your name and gender."; return; }
+  try{
+    await fb.setDoc(fb.doc(fb.db, "members", fb.auth.currentUser.uid), {
+      name, gender, phone: $("#fPhone").value.trim(), status: "pending", createdAt: fb.serverTimestamp()
+    });
+  }catch(ex){ console.error(ex); err.textContent = "Could not send. Try again."; }
+});
+
+$("#outBtn").addEventListener("click", () => fb.signOut(fb.auth));
+
+/* ---------- Route after sign in ---------- */
+async function route(user){
+  if (unsubMember){ unsubMember(); unsubMember = null; }
+  let admin = false;
+  try { await fb.getDocs(fb.query(fb.collection(fb.db, "residents"), fb.limit(1))); admin = true; } catch {}
+  if (admin){
+    openChat({ uid: user.uid, name: user.displayName || "Executive", admin: true, muted: false,
+               rooms: ["brothers", "sisters", "executives"] });
+    return;
+  }
+  unsubMember = fb.onSnapshot(fb.doc(fb.db, "members", user.uid), snap => {
+    if (!snap.exists()){ show("finish"); return; }
+    const m = snap.data();
+    if (m.status === "pending"){ show("pending"); return; }
+    if (m.status === "removed"){ show("blocked"); return; }
+    const rooms = m.gender === "Sister" ? ["sisters", "executives"] : ["brothers", "executives"];
+    openChat({ uid: user.uid, name: m.name, admin: false, muted: m.status === "muted", rooms });
+  }, () => toast("Could not load your membership."));
+}
+
+/* ---------- Chat ---------- */
+function openChat(s){
+  const key = [s.uid, s.name, s.admin, s.muted, s.rooms.join()].join("|");
+  show("chat");
+  if (key === sessionKey) return;
+  sessionKey = key; session = s;
+  if (!room || !s.rooms.includes(room)) room = s.rooms[0];
+  renderRooms();
+  $("#mutedNote").hidden = !s.muted;
+  $("#composer").hidden = s.muted;
+  subscribe();
+}
+
+function renderRooms(){
+  $("#rooms").innerHTML = session.rooms.map(r =>
+    `<button type="button" data-room="${r}" class="${r === room ? "on" : ""}">${ROOM_LABEL[r]}</button>`).join("");
+}
+$("#rooms").addEventListener("click", e => {
+  const b = e.target.closest("button[data-room]"); if (!b || b.dataset.room === room) return;
+  room = b.dataset.room; renderRooms(); subscribe();
+});
+$("#ruleClose").addEventListener("click", () => $("#ruleBar").hidden = true);
+
+function subscribe(){
+  if (unsubMsgs){ unsubMsgs(); unsubMsgs = null; }
+  $("#msgs").innerHTML = `<p class="empty">Loading messages...</p>`;
+  const thisRoom = room;
+  unsubMsgs = fb.onSnapshot(
+    fb.query(fb.collection(fb.db, "rooms", thisRoom, "messages"), fb.orderBy("createdAt", "desc"), fb.limit(100)),
+    snap => {
+      const msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
+      renderMsgs(msgs, thisRoom);
+    },
+    () => { $("#msgs").innerHTML = `<p class="empty">Could not load messages. Check your internet or ask the executives for access.</p>`; }
+  );
+}
+
+function renderMsgs(msgs, thisRoom){
+  const box = $("#msgs");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  if (!msgs.length){
+    box.innerHTML = `<p class="empty">No messages yet. Start the conversation with salam.</p>`;
+    return;
+  }
+  let lastDay = "";
+  box.innerHTML = msgs.map(m => {
+    const d = m.createdAt?.toDate ? m.createdAt.toDate() : new Date();
+    const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const sep = day !== lastDay ? `<div class="day">${esc(day)}</div>` : "";
+    lastDay = day;
+    const mine = m.uid === session.uid;
+    const canDel = session.admin || mine;
+    return sep + `<div class="msg ${mine ? "me" : ""}">
+      <div class="who">${esc(m.name)}${m.admin ? `<span class="badge">Executive</span>` : ""}</div>
+      <div class="txt">${esc(m.text)}</div>
+      <div class="meta"><span>${esc(time)}</span>${canDel ? `<button type="button" data-del="${esc(m.id)}" data-room="${esc(thisRoom)}">Delete</button>` : ""}</div>
+    </div>`;
+  }).join("");
+  if (nearBottom || msgs.length <= 1) box.scrollTop = box.scrollHeight;
+}
+
+$("#msgs").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  if (!confirm("Delete this message?")) return;
+  try { await fb.deleteDoc(fb.doc(fb.db, "rooms", b.dataset.room, "messages", b.dataset.del)); }
+  catch { toast("Could not delete the message."); }
+});
+
+let lastSent = 0;
+$("#composer").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!session || session.muted) return;
+  const box = $("#msgBox");
+  const text = box.value.trim();
+  if (!text) return;
+  if (Date.now() - lastSent < 1000){ toast("Slow down a little."); return; }
+  lastSent = Date.now();
+  const btn = $("#sendBtn"); btn.disabled = true;
+  try{
+    await fb.addDoc(fb.collection(fb.db, "rooms", room, "messages"), {
+      uid: session.uid, name: session.name, text, createdAt: fb.serverTimestamp(), admin: session.admin
+    });
+    box.value = ""; box.style.height = "";
+    const m = $("#msgs"); m.scrollTop = m.scrollHeight;
+  }catch(ex){
+    console.error(ex);
+    toast("Message not sent. Check your internet.");
+  }
+  btn.disabled = false; box.focus();
+});
+$("#msgBox").addEventListener("input", e => {
+  e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 130) + "px";
+});
+$("#msgBox").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey
