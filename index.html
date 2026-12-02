@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCAN NYSC Lodge</title>
+<meta name="description" content="Free lodge for Muslim corps members. Check available beds, read the rules, register, and find Islamic guidance for camp and service year.">
+<meta name="theme-color" content="#0B4F3F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#F2F7F4;
+  --surface:#FFFFFF;
+  --ink:#10261F;
+  --muted:#4B6158;
+  --line:#D3E2DA;
+  --green:#0B4F3F;
+  --green-2:#14735B;
+  --on-green:#F2FAF6;
+  --gold:#8A6414;
+  --gold-bg:#F6EBCB;
+  --ok:#14735B;
+  --warn:#9A5B00;
+  --bad:#A32A2A;
+  --serif:"Amiri","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#0A1814;
+    --surface:#11241E;
+    --ink:#E4F0EA;
+    --muted:#9DB5AA;
+    --line:#244237;
+    --green:#0E3F33;
+    --green-2:#5FD3A8;
+    --on-green:#F2FAF6;
+    --gold:#E3BC5C;
+    --gold-bg:#2E2610;
+    --ok:#5FD3A8;
+    --warn:#F0B35A;
+    --bad:#F28B8B;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 .5em;font-weight:700}
+h2{font-size:1.9rem}
+h3{font-size:1.3rem}
+p{margin:0 0 1em}
+a{color:var(--green-2)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.lead{color:var(--muted)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--green);color:var(--on-green)}
+.bar .wrap{display:flex;align-items:center;gap:16px;height:56px;max-width:960px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.2rem;white-space:nowrap;color:var(--on-green);text-decoration:none}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{color:var(--on-green);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:.95rem;white-space:nowrap;opacity:.9}
+.bar nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+
+/* hero */
+.hero{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");color:var(--on-green);padding:56px 0 40px;border:0}
+.hero .wrap{max-width:960px}
+.bismillah{font-family:var(--serif);font-size:clamp(2.4rem,9vw,4.2rem);line-height:1.5;margin:0 0 8px;font-weight:400;direction:rtl}
+.hero h1{font-size:clamp(1.6rem,5vw,2.4rem);margin-bottom:.3em}
+.hero p{max-width:34em;opacity:.92}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;border:2px solid transparent;font:600 1rem var(--sans);cursor:pointer;text-decoration:none;transition:background .15s}
+.btn-primary{background:#F6EBCB;color:#3A2A00}
+.btn-primary:hover{background:#fff}
+.btn-ghost{border-color:rgba(255,255,255,.6);color:var(--on-green);background:transparent}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-solid{background:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.btn-solid{background:var(--green-2);color:#06201A}}
+.btn-solid:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.glance{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:.95rem}
+
+/* announcements */
+.notice{background:var(--gold-bg);color:var(--ink);border-left:4px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:10px}
+.notice time{color:var(--gold);font-weight:600;margin-right:6px}
+
+/* availability */
+.lodges{display:grid;gap:16px;margin:24px 0}
+@media(min-width:620px){.lodges{grid-template-columns:1fr 1fr}}
+.lodge{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.lodge h3{margin-bottom:4px}
+.free{font-family:var(--serif);font-size:2.4rem;font-weight:700;line-height:1.1}
+.free small{font-size:1rem;font-family:var(--sans);font-weight:400;color:var(--muted)}
+.meter{height:10px;background:var(--line);border-radius:99px;margin:12px 0 8px;overflow:hidden}
+.meter span{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.meter.low span{background:var(--warn)}
+.meter.full span{background:var(--bad)}
+.state{margin:0;font-size:.95rem;color:var(--muted)}
+.items{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.items li:last-child{border-bottom:0}
+.yes{color:var(--ok);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+.updated{font-size:.9rem;color:var(--muted);margin-top:12px}
+
+/* rules */
+.rules{padding-left:1.2em;margin:0 0 1em}
+.rules li{margin-bottom:.6em}
+
+/* registration */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.lock{text-align:left}
+form{display:grid;gap:16px}
+label,legend{font-weight:600;display:block;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+fieldset{border:0;padding:0;margin:0}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;font-weight:500;cursor:pointer}
+.choice input{margin-top:5px;width:18px;height:18px;accent-color:var(--green-2)}
+.hint{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+.privacy{font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+
+/* dues */
+.amount{font-family:var(--serif);font-size:3rem;font-weight:700;color:var(--gold);line-height:1}
+.amount small{font-family:var(--sans);font-size:1rem;color:var(--muted);font-weight:400}
+dl.acct{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0}
+dl.acct dt{color:var(--muted)}
+dl.acct dd{margin:0;font-weight:600;word-break:break-all}
+
+/* prayer */
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.times div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-size:.9rem}
+.times b{display:block;font-size:1.05rem}
+@media(max-width:420px){.times{grid-template-columns:repeat(3,1fr)}}
+.reminder{font-family:var(--serif);font-size:1.4rem;line-height:1.5;margin:0 0 8px}
+.ref{color:var(--muted);font-size:.95rem}
+
+/* guidance */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--green-2)}
+details[open] summary::after{content:"\2212"}
+details .body{padding:0 18px 12px}
+details ul{margin:0 0 .5em;padding-left:1.2em}
+details li{margin-bottom:.5em}
+.sub{margin-top:36px}
+
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 28px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,15,.65)}
+.dhead{padding:18px 20px 0}
+.dbody{padding:0 20px;max-height:52vh;overflow:auto}
+.dfoot{padding:16px 20px 20px;border-top:1px solid var(--line);margin-top:12px;display:grid;gap:12px}
+.later{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;justify-self:start;padding:6px 0}
+
+footer{background:var(--green);color:var(--on-green);padding:36px 0;text-align:center}
+footer p{margin:0 0 6px;opacity:.9}
+.dua{font-family:var(--serif);font-size:1.4rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:.95rem;z-index:50}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">MCAN NYSC Lodge</a>
+    <nav aria-label="Main">
+      <a href="#availability">Beds</a>
+      <a href="#rules">Rules</a>
+      <a href="#register">Register</a>
+      <a href="#dues">Dues</a>
+      <a href="#guidance">Guidance</a>
+      <a href="#contact">Contact</a>
+      <a href="chat.html">Chat</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <p class="bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <h1>A free lodge for Muslim corps members</h1>
+    <p>Brothers and sisters serving in our community can stay here at no cost for rent. Check the beds, read the rules, and register in a few minutes.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="#availability">See available beds</a>
+      <a class="btn btn-ghost" href="#register">Register</a>
+      <button class="btn btn-ghost" type="button" data-open-rules>Read the rules</button>
+    </div>
+    <div class="glance" id="glance" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="wrap" id="announceWrap" style="padding-top:28px" hidden>
+  <div id="announcements"></div>
+</div>
+
+<section id="availability">
+  <div class="wrap">
+    <h2>Available space</h2>
+    <p class="lead">Brothers and sisters stay in separate lodges. Numbers are updated by the lodge executives.</p>
+    <div class="lodges" id="lodges"></div>
+
+    <h3>What the lodge provides</h3>
+    <ul class="items" id="items"></ul>
+    <p class="updated" id="updated"></p>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <h2>Rules and regulations</h2>
+    <p class="lead">Everyone who stays in the lodge must follow these. You will be asked to agree before you register.</p>
+    <ul class="rules" id="rulesList"></ul>
+    <div class="btns">
+      <button class="btn btn-solid" type="button" data-open-rules>Read and agree</button>
+    </div>
+    <p class="hint" id="agreeStatus"></p>
+  </div>
+</section>
+
+<section id="register">
+  <div class="wrap">
+    <h2>Register</h2>
+    <p class="lead">Registration is compulsory for corps members who want a bed. If you are not staying in the lodge, you can still register to join MCAN activities.</p>
+
+    <div class="panel lock" id="regLocked">
+      <p><strong>Read the rules first.</strong> The form opens after you agree to the lodge rules and regulations.</p>
+      <button class="btn btn-solid" type="button" data-open-rules>Read rules and agree</button>
+    </div>
+
+    <div class="panel" id="regPanel" hidden>
+      <form id="regForm" novalidate>
+        <fieldset>
+          <legend>Are you staying in the lodge?</legend>
+          <label class="choice"><input type="radio" name="stay" value="yes" checked> Yes, I need a bed</label>
+          <label class="choice"><input type="radio" name="stay" value="no"> No, I only want to join MCAN activities</label>
+        </fieldset>
+
+        <div>
+          <label for="fname">Full name</label>
+          <input id="fname" name="fname" type="text" autocomplete="name" required>
+        </div>
+        <div>
+          <label for="scode">State code</label>
+          <input id="scode" name="scode" type="text" autocapitalize="characters" required>
+        </div>
+        <div>
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Choose one</option>
+            <option>Brother</option>
+            <option>Sister</option>
+          </select>
+        </div>
+        <div>
+          <label for="phone">Phone number (WhatsApp)</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>
+        </div>
+        <div>
+          <label for="ppa">Place of primary assignment (PPA)</label>
+          <input id="ppa" name="ppa" type="text">
+          <p class="hint">Leave blank if you have not been posted yet.</p>
+        </div>
+        <div id="arrivalWrap">
+          <label for="arrival">Date you want to move in</label>
+          <input id="arrival" name="arrival" type="date">
+        </div>
+
+        <button class="btn btn-solid" type="submit">Send registration on WhatsApp</button>
+        <p class="hint" id="regError" role="alert" style="color:var(--bad)"></p>
+        <p class="privacy">Your details are used only to allocate lodge space and add you to MCAN activities. They are not shared outside the lodge executives.</p>
+      </form>
+      <p id="formAlt" hidden style="margin-top:16px"></p>
+      <div id="regDone" hidden>
+        <h3>Registration received</h3>
+        <p>Jazakallahu khayran. The executives will contact you on WhatsApp once your request is reviewed.</p>
+        <a class="btn btn-solid" id="regDoneWa" href="#" target="_blank" rel="noopener">Also message the executives</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dues">
+  <div class="wrap">
+    <h2>Monthly dues</h2>
+    <p class="lead">The lodge is free. Corps members staying in it contribute a small amount each month for water, light, and upkeep.</p>
+    <div class="panel">
+      <div class="amount" id="amount"></div>
+      <dl class="acct" id="acct"></dl>
+      <div class="btns" style="margin-top:0">
+        <button class="btn btn-solid" type="button" id="copyAcct">Copy account number</button>
+        <a class="btn btn-solid" id="proofBtn" href="#" target="_blank" rel="noopener">Send proof on WhatsApp</a>
+      </div>
+      <p class="hint" style="margin-top:14px">Pay before the end of each month and send your name and payment proof to the treasurer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="guidance">
+  <div class="wrap">
+    <h2>Islamic guidance</h2>
+    <p class="lead">Camp and service year can pull you away from your deen, or bring you closer to Allah. These tips help you choose the second path. Ask a knowledgeable person about any ruling you are unsure of.</p>
+
+    <h3>Your 3 weeks in camp</h3>
+    <details>
+      <summary>Protect your five daily prayers</summary>
+      <div class="body"><ul>
+        <li>Make wudu before sleeping and set an alarm so you are ready for Fajr before the first parade.</li>
+        <li>On arrival, find the prayer ground or mosque and the nearest place to make wudu.</li>
+        <li>Carry a small prayer mat, a cap or scarf, and a pocket water bottle.</li>
+        <li>If an activity clashes with prayer time, tell the officer politely and pray at the earliest time allowed. Do not let a prayer pass its time.</li>
+        <li>Ask a knowledgeable brother or sister about shortening or joining prayers when you are travelling or truly unable to pray on time.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Jumu'ah in camp</summary>
+      <div class="body"><ul>
+        <li>On your first day, ask the MCAN camp executives how Jumu'ah is arranged.</li>
+        <li>Prepare early: bathe, wear clean clothes, and reach the venue before the khutbah.</li>
+        <li>If there is a challenge, raise it respectfully through the MCAN camp leaders rather than complaining.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Halal food and good habits</summary>
+      <div class="body"><ul>
+        <li>Eat only what you are sure is halal, say Bismillah, and do not waste food.</li>
+        <li>Carry some dry halal snacks like biscuits, groundnut, or dates for when you are unsure.</li>
+        <li>You may fast on Mondays and Thursdays if your health allows. Do not fast if it will make you collapse during drills.</li>
+        <li>Drink enough water and sleep when you can. A healthy body helps you worship better.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Dress, gaze, and mixing</summary>
+      <div class="body"><ul>
+        <li>Keep to modest dress within the camp uniform rules. Sisters, wear your hijab properly.</li>
+        <li>Lower your gaze and keep conversations with the opposite sex short and for a need only.</li>
+        <li>Avoid taking or sharing immodest photos and videos.</li>
+        <li>Stay away from night parties, "social night" invitations, and any place where haram is happening. Say no politely and leave.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Remembrance of Allah and the Qur'an</summary>
+      <div class="body"><ul>
+        <li>Read the morning and evening adhkar every day.</li>
+        <li>Recite Ayatul Kursi after each prayer.</li>
+        <li>Set a small Qur'an target, such as one page after Fajr. A little every day beats a lot once.</li>
+        <li>Make dua for ease, for good friends, and for a safe, beneficial service year.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Choose your company, show good character</summary>
+      <div class="body"><ul>
+        <li>Make friends with brothers and sisters who remind you of Allah.</li>
+        <li>Avoid backbiting, mockery, gambling, and smoking, even if everyone around you does it.</li>
+        <li>Be punctual, honest, clean, and helpful. Obey lawful camp instructions with patience.</li>
+        <li>Be truthful in every form and screening. Your character is a form of da'wah.</li>
+        <li>Keep your phone, money, and documents safe.</li>
+      </ul></div>
+    </details>
+
+    <h3 class="sub">After camp: your service year</h3>
+    <details>
+      <summary>Keep your worship steady</summary>
+      <div class="body"><ul>
+        <li>Pray in congregation when you can and never miss Jumu'ah.</li>
+        <li>Attend the weekly MCAN halaqah. Knowledge keeps you steady when life gets busy.</li>
+        <li>Try to pray some night prayer, even two rakahs, and keep your morning and evening adhkar.</li>
+        <li>Pick one book or course to learn from during the year.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Conduct at your PPA</summary>
+      <div class="body"><ul>
+        <li>Be trustworthy, punctual, and hard-working. Let your colleagues see Islam in how you work.</li>
+        <li>Refuse bribes, cheating, and shady deals, even small ones.</li>
+        <li>Be respectful to people of other faiths and good to your neighbours.</li>
+        <li>Use your CDS to serve the community and be a good example.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Halal income and money</summary>
+      <div class="body"><ul>
+        <li>Keep away from interest, betting, scams, and fraud. Earn only what is halal.</li>
+        <li>Pay your lodge dues on time and keep your word on any debt.</li>
+        <li>Save a little each month and give some sadaqah, even if small.</li>
+        <li>If you are learning a remote skill or side income, make sure the work and the source are halal.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Brotherhood and sisterhood in the lodge</summary>
+      <div class="body"><ul>
+        <li>Greet with salam, visit the sick, share food, and help each other with chores.</li>
+        <li>Settle disagreements quickly and kindly. Do not let anger sit.</li>
+        <li>Keep the lodge clean and respect its quiet hours and the rights of others.</li>
+        <li>Wish for your brother or sister what you wish for yourself.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Plan for after service</summary>
+      <div class="body"><ul>
+        <li>Use your year to learn a useful skill and build good habits.</li>
+        <li>Stay connected with the brothers and sisters you met and with your family.</li>
+        <li>Make dua for sincere intentions and a halal path ahead.</li>
+      </ul></div>
+    </details>
+  </div>
+</section>
+
+<section id="daily">
+  <div class="wrap">
+    <h2>Reminder of the day</h2>
+    <p class="reminder" id="remText"></p>
+    <p class="ref" id="remRef"></p>
+
+    <h3 class="sub">Prayer times</h3>
+    <p class="lead" id="ptLabel">Loading prayer times...</p>
+    <div class="times" id="times"></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact the executives</h2>
+    <p class="lead">Questions about beds, dues, or joining MCAN activities? Message us on WhatsApp.</p>
+    <div class="btns" style="margin-top:0">
+      <a class="btn btn-solid" href="chat.html">Open the chat room</a>
+      <a class="btn btn-solid" id="chatBtn" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn btn-solid" id="groupBtn" href="#" target="_blank" rel="noopener" hidden>Join the group</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="dua" lang="ar">جَزَاكُمُ اللَّهُ خَيْرًا</p>
+    <p>MCAN NYSC Lodge. May Allah make your service year a means of goodness.</p>
+    <p><a href="admin.html" style="color:inherit;opacity:.7;font-size:.9rem">Executives</a></p>
+  </div>
+</footer>
+
+<!-- Rules dialog -->
+<dialog id="rulesDialog" aria-labelledby="rdTitle">
+  <div class="dhead">
+    <h2 id="rdTitle" style="font-size:1.5rem">Lodge rules and regulations</h2>
+    <p class="lead" style="margin-bottom:10px">Please read these carefully.</p>
+  </div>
+  <div class="dbody"><ul class="rules" id="dialogRules"></ul></div>
+  <div class="dfoot">
+    <label class="choice" style="margin:0"><input type="checkbox" id="agreeBox"> I have read and agree to follow these rules</label>
+    <button class="btn btn-solid" type="button" id="agreeBtn" disabled>Agree and continue</button>
+    <button class="later" type="button" id="laterBtn">Read later</button>
+  </div>
+</dialog>
+
+<script type="module">
+/* =========================================================
+   DEFAULT SETTINGS
+   Once Firebase is set up, the admin page controls beds,
+   announcements, items, dues, rules and contact details live.
+   What is written here is only the fallback.
+   ========================================================= */
+const CONFIG = {
+  whatsappNumber: "2340000000000",
+  groupLink: "",
+  googleFormUrl: "",
+  city: "Minna",
+  country: "Nigeria",
+  updated: "2 December 2026",
+  lodges: {
+    brothers: { total: 20, occupied: 14 },
+    sisters:  { total: 15, occupied: 11 }
+  },
+  items: [
+    { name: "Mattress", have: true },
+    { name: "Bed or bunk", have: true },
+    { name: "Pillow", have: false },
+    { name: "Bedsheet", have: false },
+    { name: "Mosquito net", have: true },
+    { name: "Bucket", have: true },
+    { name: "Water supply", have: true },
+    { name: "Electricity", have: true },
+    { name: "Prayer space", have: true }
+  ],
+  dues: {
+    amount: 1000,
+    bank: "Your bank name",
+    accountName: "Your account name",
+    accountNumber: "0000000000"
+  },
+  announcements: [],
+  rules: [
+    "The lodge is for Muslim corps members only. Brothers and sisters live in separate lodges.",
+    "Register before moving in. Your bed is confirmed by the executives, not by the form alone.",
+    "Pay the monthly dues of ₦1,000 before the end of every month.",
+    "Observe the five daily prayers on time, and in congregation where possible.",
+    "Dress and behave modestly at all times. Keep the lodge free of anything haram, including alcohol, smoking, drugs, gambling, and indecent content.",
+    "No members of the opposite sex may enter the other lodge. Visitors must be approved by the executives and leave by the time they set.",
+    "Keep your space, the toilets, and the common areas clean. Take part in the cleaning roster.",
+    "Respect the quiet hours and the rest, study, and worship of others.",
+    "Take care of lodge property. Report damage or faults to the executives immediately. You pay for what you damage.",
+    "Use water and electricity sparingly.",
+    "Keep your own valuables safe. The lodge is not responsible for lost items.",
+    "Settle disagreements with kindness and bring serious matters to the executives. Their decision is final.",
+    "Anyone who keeps breaking these rules may be asked to leave the lodge."
+  ]
+};
+/* ======================= END OF DEFAULTS ======================= */
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const naira = n => "₦" + Number(n).toLocaleString("en-NG");
+
+let cfg = JSON.parse(JSON.stringify(CONFIG));
+let fb = null;
+const wa = text => `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(text)}`;
+const freeBeds = d => Math.max(0, Number(d.total) - Number(d.occupied));
+
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role","status");
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+/* ---------- Render everything that comes from settings ---------- */
+function lodgeCard(label, d){
+  const free = freeBeds(d);
+  const pct = d.total ? Math.round((free / d.total) * 100) : 0;
+  const cls = free === 0 ? "full" : (pct <= 25 ? "low" : "");
+  const msg = free === 0
+    ? "Full right now. Message us on WhatsApp to join the waiting list."
+    : (cls === "low" ? "Filling up fast." : "Beds are available.");
+  return `<div class="lodge">
+    <h3>${label}</h3>
+    <div class="free">${free} <small>of ${d.total} beds free</small></div>
+    <div class="meter ${cls}" role="img" aria-label="${free} of ${d.total} beds free"><span style="width:${pct}%"></span></div>
+    <p class="state">${msg}</p>
+  </div>`;
+}
+
+function renderAll(){
+  // announcements (pinned first, then newest first as stored)
+  const list = [...cfg.announcements].sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+  $("#announceWrap").hidden = list.length === 0;
+  $("#announcements").innerHTML = list
+    .map(a => `<div class="notice">${a.pinned ? "📌 " : ""}<time>${esc(a.date)}</time>${esc(a.text)}</div>`).join("");
+
+  // availability
+  $("#lodges").innerHTML =
+    lodgeCard("Brothers' lodge", cfg.lodges.brothers) +
+    lodgeCard("Sisters' lodge", cfg.lodges.sisters);
+  $("#glance").innerHTML =
+    `<span class="pill">Brothers: ${freeBeds(cfg.lodges.brothers)} beds free</span>` +
+    `<span class="pill">Sisters: ${freeBeds(cfg.lodges.sisters)} beds free</span>` +
+    `<span class="pill">Dues: ${naira(cfg.dues.amount)} a month</span>`;
+  $("#items").innerHTML = cfg.items.map(i =>
+    `<li><span>${esc(i.name)}</span><span class="${i.have ? "yes" : "no"}">${i.have ? "✅ Provided" : "❌ Bring your own"}</span></li>`
+  ).join("");
+  $("#updated").textContent = "Last updated " + cfg.updated + ".";
+
+  // rules
+  const rulesHTML = cfg.rules.map(r => `<li>${esc(r)}</li>`).join("");
+  $("#rulesList").innerHTML = rulesHTML;
+  $("#dialogRules").innerHTML = rulesHTML;
+
+  // dues
+  $("#amount").innerHTML = `${naira(cfg.dues.amount)} <small>a month</small>`;
+  $("#acct").innerHTML = `
+    <dt>Bank</dt><dd>${esc(cfg.dues.bank)}</dd>
+    <dt>Account name</dt><dd>${esc(cfg.dues.accountName)}</dd>
+    <dt>Account number</dt><dd>${esc(cfg.dues.accountNumber)}</dd>`;
+  $("#proofBtn").href = wa("Assalamu alaikum. I have paid my monthly lodge dues. Name: \nMonth: \n(Attach proof of payment)");
+
+  // contact
+  $("#chatBtn").href = wa("Assalamu alaikum. I have a question about the MCAN NYSC lodge.");
+  const g = $("#groupBtn");
+  if (cfg.groupLink){ g.href = cfg.groupLink; g.hidden = false; } else { g.hidden = true; }
+
+  // google form link
+  if (cfg.googleFormUrl){
+    const p = $("#formAlt");
+    p.hidden = false;
+    p.innerHTML = `Prefer a form? <a href="${esc(cfg.googleFormUrl)}" target="_blank" rel="noopener">Open the Google Form</a>.`;
+  }
+}
+
+/* ---------- Rules + agreement ---------- */
+const dlg = $("#rulesDialog");
+const agreeBox = $("#agreeBox");
+const agreeBtn = $("#agreeBtn");
+let agreedInMemory = false;
+const hasAgreed = () => {
+  try { return sessionStorage.getItem("rulesAgreed") === "1" || agreedInMemory; }
+  catch { return agreedInMemory; }
+};
+function syncAgreement(){
+  const ok = hasAgreed();
+  $("#regLocked").hidden = ok;
+  $("#regPanel").hidden = !ok;
+  $("#agreeStatus").textContent = ok ? "You have agreed to the rules. You can now register." : "";
+}
+function openRules(){
+  agreeBox.checked = false; agreeBtn.disabled = true;
+  if (!dlg.open) dlg.showModal();
+}
+agreeBox.addEventListener("change", () => agreeBtn.disabled = !agreeBox.checked);
+agreeBtn.addEventListener("click", () => {
+  agreedInMemory = true;
+  try { sessionStorage.setItem("rulesAgreed", "1"); } catch {}
+  dlg.close();
+  syncAgreement();
+  toast("Jazakallahu khayran. You can register now.");
+  $("#register").scrollIntoView();
+});
+$("#laterBtn").addEventListener("click", () => dlg.close());
+$$("[data-open-rules]").forEach(b => b.addEventListener("click", openRules));
+$$('a[href="#register"]').forEach(a => a.addEventListener("click", () => {
+  if (!hasAgreed()) setTimeout(openRules, 350);
+}));
+
+/* ---------- Registration ---------- */
+function syncStay(){
+  const staying = $('input[name="stay"]:checked').value === "yes";
+  $("#arrivalWrap").hidden = !staying;
+}
+$$('input[name="stay"]').forEach(r => r.addEventListener("change", syncStay));
+syncStay();
+
+$("#regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!hasAgreed()){ openRules(); return; }
+  const f = e.target;
+  const err = $("#regError");
+  const get = n => f.elements[n].value.trim();
+  const staying = $('input[name="stay"]:checked').value === "yes";
+  const missing = [];
+  if (!get("fname")) missing.push("full name");
+  if (!get("scode")) missing.push("state code");
+  if (!get("gender")) missing.push("gender");
+  if (!get("phone")) missing.push("phone number");
+  if (missing.length){
+    err.textContent = "Please fill in: " + missing.join(", ") + ".";
+    return;
+  }
+  err.textContent = "";
+
+  const lines = [
+    "Assalamu alaikum. I would like to register.",
+    "",
+    "Stay in lodge: " + (staying ? "Yes" : "No, MCAN activities only"),
+    "Name: " + get("fname"),
+    "State code: " + get("scode"),
+    "Gender: " + get("gender"),
+    "Phone: " + get("phone"),
+    "PPA: " + (get("ppa") || "Not yet posted")
+  ];
+  if (staying) lines.push("Move-in date: " + (get("arrival") || "Not decided"));
+  lines.push("", "I have read and agreed to the lodge rules.");
+  const waUrl = wa(lines.join("\n"));
+
+  if (fb){
+    const btn = f.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try{
+      await fb.addDoc(fb.collection(fb.db, "registrations"), {
+        fname: get("fname"), scode: get("scode"), gender: get("gender"), phone: get("phone"),
+        ppa: get("ppa"), stay: staying ? "yes" : "no", arrival: staying ? get("arrival") : "",
+        status: "new", createdAt: fb.serverTimestamp()
+      });
+      f.hidden = true;
+      $("#regDone").hidden = false;
+      $("#regDoneWa").href = waUrl;
+      $("#regDone").scrollIntoView();
+      return;
+    }catch(ex){
+      console.error(ex);
+      btn.disabled = false;
+      toast("Could not save online. Sending on WhatsApp instead.");
+    }
+  }
+  window.open(waUrl, "_blank", "noopener");
+});
+
+/* ---------- Dues ---------- */
+$("#copyAcct").addEventListener("click", async () => {
+  try{
+    await navigator.clipboard.writeText(cfg.dues.accountNumber);
+    toast("Account number copied");
+  }catch{
+    toast("Could not copy. Press and hold the number to copy it.");
+  }
+});
+
+/* ---------- Reminder of the day ---------- */
+const reminders = [
+  { t: "Indeed, with hardship comes ease.", r: "Qur'an 94:6" },
+  { t: "Verily, in the remembrance of Allah do hearts find rest.", r: "Qur'an 13:28" },
+  { t: "O you who believe, seek help through patience and prayer. Indeed, Allah is with the patient.", r: "Qur'an 2:153" },
+  { t: "Whoever fears Allah, He will make a way out for him and provide for him from where he does not expect.", r: "Qur'an 65:2-3" },
+  { t: "Actions are judged by intentions, and everyone will get what they intended.", r: "Hadith, Bukhari and Muslim" },
+  { t: "None of you truly believes until he loves for his brother what he loves for himself.", r: "Hadith, Bukhari and Muslim" },
+  { t: "The best of you are those who learn the Qur'an and teach it.", r: "Hadith, Bukhari" }
+];
+const dayNum = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0)) / 864e5);
+const rem = reminders[dayNum % reminders.length];
+$("#remText").textContent = "“" + rem.t + "”";
+$("#remRef").textContent = rem.r;
+
+/* ---------- Prayer times ---------- */
+function to12(t){
+  const [h, m] = t.split(" ")[0].split(":").map(Number);
+  const ap = h >= 12 ? "pm" : "am";
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2,"0")} ${ap}`;
+}
+(async function prayerTimes(){
+  const label = $("#ptLabel");
+  try{
+    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cfg.city)}&country=${encodeURIComponent(cfg.country)}&method=3`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("bad response");
+    const tm = (await res.json()).data.timings;
+    label.textContent = `Today in ${cfg.city}`;
+    $("#times").innerHTML = ["Fajr","Dhuhr","Asr","Maghrib","Isha"]
+      .map(n => `<div>${n}<b>${to12(tm[n])}</b></div>`).join("");
+  }catch{
+    label.textContent = "Prayer times could not load. Check your internet and refresh the page.";
+  }
+})();
+
+/* ---------- Start ---------- */
+renderAll();
+syncAgreement();
+if (!hasAgreed()) window.addEventListener("load", () => setTimeout(openRules, 400));
+
+/* ---------- Live settings from the admin page (if Firebase is set up) ---------- */
+(async () => {
+  try{
+    const m = await import("./firebase.js");
+    if (!m.configured) return;
+    fb = m;
+    fb.onSnapshot(fb.doc(fb.db, "site", "config"), snap => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      cfg = {
+        ...CONFIG, ...d,
+        lodges: {
+          brothers: { ...CONFIG.lodges.brothers, ...(d.lodges?.brothers || {}) },
+          sisters:  { ...CONFIG.lodges.sisters,  ...(d.lodges?.sisters  || {}) }
+        },
+        dues: { ...CONFIG.dues, ...(d.dues || {}) },
+        announcements: d.announcements || [],
+        items: d.items || CONFIG.items,
+        rules: d.rules || CONFIG.rules
+      };
+      renderAll();
+    }, () => {});
+  }catch{ /* stay on defaults */ }
+})();
+</script>
+</body>
+</html>
