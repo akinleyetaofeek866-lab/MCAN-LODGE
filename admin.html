@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lodge admin</title>
+<meta name="theme-color" content="#0B4F3F">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F7F4;--surface:#FFFFFF;--ink:#10261F;--muted:#4B6158;--line:#D3E2DA;
+  --green:#0B4F3F;--green-2:#14735B;--on-green:#F2FAF6;--gold:#8A6414;--gold-bg:#F6EBCB;
+  --ok:#14735B;--warn:#9A5B00;--bad:#A32A2A;
+  --serif:"Amiri","Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--bg:#0A1814;--surface:#11241E;--ink:#E4F0EA;--muted:#9DB5AA;--line:#244237;
+    --green:#0E3F33;--green-2:#5FD3A8;--gold:#E3BC5C;--gold-bg:#2E2610;--ok:#5FD3A8;--warn:#F0B35A;--bad:#F28B8B}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.6rem}h3{font-size:1.2rem}
+p{margin:0 0 1em}
+a{color:var(--green-2)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.bar{background:var(--green);color:var(--on-green)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.2rem}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 .95rem var(--sans);cursor:pointer;position:relative}
+.tabs button.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.tabs button.on{background:var(--green-2);border-color:var(--green-2);color:#06201A}}
+.tabs .dot{position:absolute;top:-4px;right:-2px;background:var(--bad);color:#fff;border-radius:99px;font-size:.7rem;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.tab{padding:20px 0 60px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile b{display:block;font-family:var(--serif);font-size:2rem;line-height:1.1}
+.tile span{color:var(--muted);font-size:.9rem}
+.tile.alert{border-color:var(--warn)}
+
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],input[type=date],input[type=month],select,textarea{
+  width:100%;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;gap:14px}
+@media(min-width:560px){.grid.two{grid-template-columns:1fr 1fr}}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:20px;height:20px;accent-color:var(--green-2)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;border:2px solid transparent;font:600 1rem var(--sans);cursor:pointer;text-decoration:none}
+.btn-solid{background:var(--green);color:var(--on-green)}
+@media (prefers-color-scheme: dark){.btn-solid{background:var(--green-2);color:#06201A}}
+.btn-out{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:.9rem;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .main{min-width:0;flex:1}
+.row .main strong{word-break:break-word}
+.chip{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--gold-bg);color:var(--gold)}
+.chip.ok{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+.chip.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.notice{background:var(--gold-bg);border-left:4px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0}
+.err{color:var(--bad);min-height:1.4em;margin:8px 0 0}
+.empty{color:var(--muted);padding:8px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:.95rem;z-index:50;max-width:90%}
+[hidden]{display:none!important}
+.center{max-width:420px;margin:40px auto}
+code.uid{display:block;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="brand">Lodge admin</span>
+    <div class="acts">
+      <a class="btn btn-sm btn-out" href="index.html" style="color:var(--on-green);border-color:rgba(255,255,255,.4)">Site</a>
+      <button class="btn btn-sm btn-out" id="outBtn" type="button" hidden style="color:var(--on-green);border-color:rgba(255,255,255,.4)">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Not set up -->
+  <div class="wrap center" id="needsSetup" hidden>
+    <h2>Firebase is not set up yet</h2>
+    <p>The admin page needs a free Firebase project to save changes. Follow <strong>FIREBASE-SETUP.md</strong>, paste your settings into <strong>firebase.js</strong>, then reload this page.</p>
+  </div>
+
+  <!-- Login -->
+  <div class="wrap center" id="loginView" hidden>
+    <div class="panel">
+      <h2>Executives sign in</h2>
+      <form id="loginForm" class="grid" novalidate>
+        <div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+        <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-solid" type="submit">Sign in</button>
+        <button class="btn btn-out" type="button" id="forgot">I forgot my password</button>
+        <p class="err" id="loginErr" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Not an admin -->
+  <div class="wrap center" id="denied" hidden>
+    <div class="panel">
+      <h2>This account is not an admin</h2>
+      <p>Only executives can use this page. If you are an executive, ask the main admin to add this ID to the security rules:</p>
+      <code class="uid" id="myUid"></code>
+      <div class="acts"><button class="btn btn-solid" type="button" id="copyUid">Copy ID</button></div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs" aria-label="Admin sections">
+      <button type="button" data-tab="overview" class="on">Overview</button>
+      <button type="button" data-tab="posts">Posts</button>
+      <button type="button" data-tab="beds">Beds</button>
+      <button type="button" data-tab="residents">Residents</button>
+      <button type="button" data-tab="dues">Dues</button>
+      <button type="button" data-tab="requests">Requests<span class="dot" id="dotReq" hidden></span></button>
+      <button type="button" data-tab="chat">Chat<span class="dot" id="dotChat" hidden></span></button>
+      <button type="button" data-tab="settings">Settings</button>
+    </nav>
+
+    <div class="wrap">
+
+      <!-- Overview -->
+      <div class="tab" id="tab-overview">
+        <h2>Overview</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="acts">
+          <button class="btn btn-solid" type="button" data-act="goto" data-tab="posts">Post an announcement</button>
+          <button class="btn btn-out" type="button" data-act="goto" data-tab="residents">Add a resident</button>
+        </div>
+      </div>
+
+      <!-- Posts -->
+      <div class="tab" id="tab-posts" hidden>
+        <h2>Announcements</h2>
+        <div class="panel">
+          <label for="postText">New announcement</label>
+          <textarea id="postText" maxlength="300" placeholder="Write a short message for the whole website"></textarea>
+          <p class="small muted" style="margin:6px 0 12px"><span id="postCount">0</span>/300</p>
+          <label class="check" style="margin-bottom:14px"><input type="checkbox" id="postPin"> Pin to the top</label>
+          <button class="btn btn-solid" type="button" id="postBtn">Post to the website</button>
+        </div>
+        <h3>Live announcements</h3>
+        <div class="panel" id="postList"></div>
+      </div>
+
+      <!-- Beds -->
+      <div class="tab" id="tab-beds" hidden>
+        <h2>Bed space</h2>
+        <p class="muted">Beds taken are counted from your residents list. Use "beds taken outside the list" for anyone not on it yet.</p>
+        <div class="panel">
+          <h3>Brothers' lodge</h3>
+          <div class="grid two">
+            <div><label for="bedBT">Total beds</label><input id="bedBT" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="bedBE">Taken outside the list</label><input id="bedBE" type="number" min="0" inputmode="numeric"></div>
+          </div>
+          <p class="small muted" id="bedBInfo" style="margin:10px 0 0"></p>
+        </div>
+        <div class="panel">
+          <h3>Sisters' lodge</h3>
+          <div class="grid two">
+            <div><label for="bedST">Total beds</label><input id="bedST" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="bedSE">Taken outside the list</label><input id="bedSE" type="number" min="0" inputmode="numeric"></div>
+          </div>
+          <p class="small muted" id="bedSInfo" style="margin:10px 0 0"></p>
+        </div>
+        <div class="acts">
+          <button class="btn btn-solid" type="button" id="saveBeds">Save beds</button>
+          <button class="btn btn-out" type="button" id="recount">Recount from residents</button>
+        </div>
+      </div>
+
+      <!-- Residents -->
+      <div class="tab" id="tab-residents" hidden>
+        <h2>Residents</h2>
+        <div class="panel">
+          <h3>Add a resident</h3>
+          <form id="resForm" class="grid" novalidate>
+            <div class="grid two">
+              <div><label for="rName">Full name</label><input id="rName" type="text" required></div>
+              <div><label for="rGender">Gender</label>
+                <select id="rGender" required><option value="">Choose one</option><option>Brother</option><option>Sister</option></select></div>
+              <div><label for="rCode">State code</label><input id="rCode" type="text" autocapitalize="characters"></div>
+              <div><label for="rPhone">Phone</label><input id="rPhone" type="tel" inputmode="tel"></div>
+              <div><label for="rPpa">PPA</label><input id="rPpa" type="text"></div>
+              <div><label for="rMove">Move-in date</label><input id="rMove" type="date"></div>
+            </div>
+            <button class="btn btn-solid" type="submit">Add to lodge</button>
+            <p class="err" id="resErr" role="alert"></p>
+          </form>
+        </div>
+        <div class="panel">
+          <h3 id="resTitle">In the lodge</h3>
+          <div style="margin-bottom:12px"><input id="resSearch" type="text" placeholder="Search by name, code, or PPA"></div>
+          <div id="resList"></div>
+          <div class="acts" style="margin-top:14px">
+            <button class="btn btn-out btn-sm" type="button" id="copyRes">Copy list</button>
+            <button class="btn btn-out btn-sm" type="button" id="csvRes">Download CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dues -->
+      <div class="tab" id="tab-dues" hidden>
+        <h2>Dues</h2>
+        <div class="panel">
+          <label for="dueMonth">Month</label>
+          <input id="dueMonth" type="month">
+          <p id="dueSummary" style="margin:14px 0 0;font-weight:600"></p>
+        </div>
+        <div class="panel"><div id="dueList"></div></div>
+        <button class="btn btn-out" type="button" id="copyUnpaid">Copy list of who has not paid</button>
+      </div>
+
+      <!-- Requests -->
+      <div class="tab" id="tab-requests" hidden>
+        <h2>Registration requests</h2>
+        <div class="panel" id="regList"></div>
+      </div>
+
+      <!-- Chat -->
+      <div class="tab" id="tab-chat" hidden>
+        <h2>Chat room</h2>
+        <p class="muted">Corpers sign up on the chat page and wait here for approval. Check the gender before you approve, because it decides which room they can enter.</p>
+        <p><a class="btn btn-solid" href="chat.html">Open the chat room</a></p>
+        <div class="panel" id="memberList"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="tab" id="tab-settings" hidden>
+        <h2>Settings</h2>
+        <div class="panel">
+          <h3>What the lodge provides</h3>
+          <div id="itemsDraft"></div>
+          <div class="acts" style="margin-top:12px">
+            <input id="newItem" type="text" placeholder="Add an item, e.g. Wardrobe" style="flex:1;min-width:180px">
+            <button class="btn btn-out btn-sm" type="button" id="addItem">Add item</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Dues and account</h3>
+          <div class="grid two">
+            <div><label for="setAmount">Monthly dues (₦)</label><input id="setAmount" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="setBank">Bank</label><input id="setBank" type="text"></div>
+            <div><label for="setAccName">Account name</label><input id="setAccName" type="text"></div>
+            <div><label for="setAccNum">Account number</label><input id="setAccNum" type="text" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Contact</h3>
+          <div class="grid two">
+            <div><label for="setWa">WhatsApp number</label><input id="setWa" type="tel" inputmode="tel" placeholder="2348012345678"></div>
+            <div><label for="setGroup">WhatsApp group link</label><input id="setGroup" type="text" placeholder="https://chat.whatsapp.com/..."></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Rules and regulations</h3>
+          <p class="small muted">Write one rule per line.</p>
+          <textarea id="setRules" style="min-height:240px"></textarea>
+        </div>
+        <button class="btn btn-solid" type="button" id="saveSettings">Save settings</button>
+
+        <div class="panel" style="margin-top:24px">
+          <h3>My name in the chat</h3>
+          <div class="acts">
+            <input id="myName" type="text" maxlength="40" placeholder="e.g. Ameer, Executive" style="flex:1;min-width:180px">
+            <button class="btn btn-out btn-sm" type="button" id="saveMyName">Save name</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script type="module">
+/* Defaults used the first time, before anything has been saved. Keep these the same as in index.html. */
+const DEFAULTS = {
+  whatsappNumber: "2340000000000",
+  groupLink: "",
+  lodges: { brothers: { total: 20, extra: 0, occupied: 0 }, sisters: { total: 15, extra: 0, occupied: 0 } },
+  items: [
+    { name: "Mattress", have: true }, { name: "Bed or bunk", have: true },
+    { name: "Pillow", have: false }, { name: "Bedsheet", have: false },
+    { name: "Mosquito net", have: true }, { name: "Bucket", have: true },
+    { name: "Water supply", have: true }, { name: "Electricity", have: true },
+    { name: "Prayer space", have: true }
+  ],
+  dues: { amount: 1000, bank: "Your bank name", accountName: "Your account name", accountNumber: "0000000000" },
+  announcements: [],
+  rules: [
+    "The lodge is for Muslim corps members only. Brothers and sisters live in separate lodges.",
+    "Register before moving in. Your bed is confirmed by the executives, not by the form alone.",
+    "Pay the monthly dues of ₦1,000 before the end of every month.",
+    "Observe the five daily prayers on time, and in congregation where possible.",
+    "Dress and behave modestly at all times. Keep the lodge free of anything haram, including alcohol, smoking, drugs, gambling, and indecent content.",
+    "No members of the opposite sex may enter the other lodge. Visitors must be approved by the executives and leave by the time they set.",
+    "Keep your space, the toilets, and the common areas clean. Take part in the cleaning roster.",
+    "Respect the quiet hours and the rest, study, and worship of others.",
+    "Take care of lodge property. Report damage or faults to the executives immediately. You pay for what you damage.",
+    "Use water and electricity sparingly.",
+    "Keep your own valuables safe. The lodge is not responsible for lost items.",
+    "Settle disagreements with kindness and bring serious matters to the executives. Their decision is final.",
+    "Anyone who keeps breaking these rules may be asked to leave the lodge."
+  ]
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const naira = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+const digits = s => String(s || "").replace(/\D/g, "");
+const waNum = p => { let d = digits(p); if (d.startsWith("0")) d = "234" + d.slice(1); return d; };
+const todayStr = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+const monthNow = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+const monthKey = v => "m" + String(v).replace("-", "");
+
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+async function copyText(text, okMsg){
+  try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied"); }
+  catch { toast("Could not copy on this browser."); }
+}
+
+let fb = null;
+try { fb = await import("./firebase.js"); } catch { fb = null; }
+
+const views = { setup: $("#needsSetup"), login: $("#loginView"), denied: $("#denied"), app: $("#app") };
+function show(v){
+  for (const k in views) views[k].hidden = (k !== v);
+  $("#outBtn").hidden = (v === "login" || v === "setup");
+}
+
+/* ---------- State ---------- */
+let cfg = {};
+let residents = [];
+let regs = [];
+let members = [];
+let unsubs = [];
+let formsFilled = false;
+let itemsDraft = [];
+
+const conf = () => ({
+  ...DEFAULTS, ...cfg,
+  lodges: {
+    brothers: { ...DEFAULTS.lodges.brothers, ...(cfg.lodges?.brothers || {}) },
+    sisters:  { ...DEFAULTS.lodges.sisters,  ...(cfg.lodges?.sisters  || {}) }
+  },
+  dues: { ...DEFAULTS.dues, ...(cfg.dues || {}) },
+  announcements: cfg.announcements || [],
+  items: cfg.items || DEFAULTS.items,
+  rules: cfg.rules || DEFAULTS.rules
+});
+const countBy = g => residents.filter(r => r.gender === g).length;
+const configRef = () => fb.doc(fb.db, "site", "config");
+
+async function saveConfig(partial){
+  await fb.setDoc(configRef(), { ...partial, updated: todayStr() }, { merge: true });
+}
+async function run(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { console.error(e); toast("Could not save. Check your internet and try again."); }
+}
+
+function lodgesPayload(o){
+  return {
+    brothers: { total: o.bt, extra: o.be, occupied: countBy("Brother") + o.be },
+    sisters:  { total: o.st, extra: o.se, occupied: countBy("Sister")  + o.se }
+  };
+}
+async function syncLodges(){
+  const c = conf();
+  await saveConfig({ lodges: lodgesPayload({
+    bt: Number(c.lodges.brothers.total) || 0, be: Number(c.lodges.brothers.extra) || 0,
+    st: Number(c.lodges.sisters.total) || 0,  se: Number(c.lodges.sisters.extra) || 0
+  }) });
+}
+
+/* ---------- Render ---------- */
+function renderAll(){
+  renderOverview(); renderPosts(); renderBedInfo(); renderResidents();
+  renderDues(); renderRequests(); renderMembers();
+}
+
+function renderOverview(){
+  const c = conf();
+  const mk = monthKey(monthNow());
+  const unpaid = residents.filter(r => !r.dues?.[mk]).length;
+  const newReqs = regs.filter(r => r.status === "new").length;
+  const pending = members.filter(m => m.status === "pending").length;
+  const tile = (n, label, alert) => `<div class="tile ${alert ? "alert" : ""}"><b>${n}</b><span>${label}</span></div>`;
+  const bOcc = countBy("Brother") + (Number(c.lodges.brothers.extra) || 0);
+  const sOcc = countBy("Sister") + (Number(c.lodges.sisters.extra) || 0);
+  $("#tiles").innerHTML =
+    tile(`${bOcc} / ${c.lodges.brothers.total}`, "Brothers in the lodge") +
+    tile(`${sOcc} / ${c.lodges.sisters.total}`, "Sisters in the lodge") +
+    tile(Math.max(0, c.lodges.brothers.total - bOcc) + Math.max(0, c.lodges.sisters.total - sOcc), "Beds free in total") +
+    tile(unpaid, "Not paid this month", unpaid > 0) +
+    tile(newReqs, "New registrations", newReqs > 0) +
+    tile(pending, "Waiting for chat approval", pending > 0);
+  setDot("#dotReq", newReqs); setDot("#dotChat", pending);
+}
+function setDot(sel, n){ const d = $(sel); d.hidden = n === 0; d.textContent = n; }
+
+function renderPosts(){
+  const c = conf();
+  const list = c.announcements;
+  $("#postList").innerHTML = list.length ? list.map(a => `
+    <div class="row">
+      <div class="main"><strong>${a.pinned ? "📌 " : ""}${esc(a.text)}</strong><br><span class="small muted">${esc(a.date)}</span></div>
+      <div class="acts">
+        <button class="btn btn-out btn-sm" type="button" data-act="pinPost" data-id="${esc(a.id)}">${a.pinned ? "Unpin" : "Pin"}</button>
+        <button class="btn btn-danger btn-sm" type="button" data-act="delPost" data-id="${esc(a.id)}">Delete</button>
+      </div>
+    </div>`).join("") : `<p class="empty">No announcements on the website right now.</p>`;
+}
+
+function renderBedInfo(){
+  const c = conf();
+  const info = (g, d) => {
+    const listed = countBy(g), extra = Number(d.extra) || 0, total = Number(d.total) || 0;
+    return `On the list: ${listed}. Taken outside the list: ${extra}. Free: ${Math.max(0, total - listed - extra)}.`;
+  };
+  $("#bedBInfo").textContent = info("Brother", c.lodges.brothers);
+  $("#bedSInfo").textContent = info("Sister", c.lodges.sisters);
+}
+
+function renderResidents(){
+  const q = $("#resSearch").value.trim().toLowerCase();
+  const rows = [...residents].sort(byName).filter(r =>
+    !q || [r.name, r.stateCode, r.ppa, r.phone].some(v => String(v || "").toLowerCase().includes(q)));
+  $("#resTitle").textContent = `In the lodge (${residents.length})`;
+  $("#resList").innerHTML = rows.length ? rows.map(r => `
+    <div class="row">
+      <div class="main">
+        <strong>${esc(r.name)}</strong> <span class="chip">${esc(r.gender)}</span><br>
+        <span class="small muted">${esc([r.stateCode, r.ppa].filter(Boolean).join(" · ") || "No details")}</span><br>
+        ${r.phone ? `<a class="small" href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ""}
+        ${r.moveIn ? `<span class="small muted"> · moved in ${esc(r.moveIn)}</span>` : ""}
+      </div>
+      <button class="btn btn-danger btn-sm" type="button" data-act="delRes" data-id="${esc(r.id)}">Remove</button>
+    </div>`).join("") : `<p class="empty">${residents.length ? "No match." : "No residents added yet."}</p>`;
+}
+
+function renderDues(){
+  const c = conf();
+  const val = $("#dueMonth").value || monthNow();
+  const mk = monthKey(val);
+  const sorted = [...residents].sort(byName);
+  const paid = sorted.filter(r => r.dues?.[mk]);
+  $("#dueSummary").textContent = `${paid.length} of ${sorted.length} paid. ${naira(paid.length * Number(c.dues.amount))} collected.`;
+  const monthLabel = new Date(val + "-01").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  $("#dueList").innerHTML = sorted.length ? sorted.map(r => {
+    const isPaid = !!r.dues?.[mk];
+    const remind = (!isPaid && r.phone)
+      ? `<a class="btn btn-out btn-sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(`Assalamu alaikum ${r.name}. A gentle reminder that the lodge dues of ${naira(c.dues.amount)} for ${monthLabel} are due. Jazakallahu khayran.`)}">Remind</a>` : "";
+    return `<div class="row">
+      <div class="main"><strong>${esc(r.name)}</strong><br><span class="small muted">${esc(r.gender)}</span></div>
+      <div class="acts">${remind}
+        <button class="btn btn-sm ${isPaid ? "btn-solid" : "btn-out"}" type="button" data-act="toggleDue" data-id="${esc(r.id)}">${isPaid ? "Paid ✅" : "Mark paid"}</button>
+      </div></div>`;
+  }).join("") : `<p class="empty">Add residents first to track their dues.</p>`;
+}
+
+const REQ_LABEL = { new: "New", waitlist: "Waitlist", approved: "Approved", declined: "Declined" };
+function renderRequests(){
+  const order = { new: 0, waitlist: 1, approved: 2, declined: 3 };
+  const rows = [...regs].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+  $("#regList").innerHTML = rows.length ? rows.map(r => {
+    const when = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-GB") : "";
+    return `<div class="row"><div class="main">
+      <strong>${esc(r.fname)}</strong> <span class="chip">${esc(r.gender)}</span> <span class="chip ${r.status === "approved" ? "ok" : (r.status === "declined" ? "bad" : "")}">${esc(REQ_LABEL[r.status] || r.status)}</span><br>
+      <span class="small muted">${r.stay === "yes" ? "Wants a bed" : "MCAN activities only"}${r.arrival ? ", from " + esc(r.arrival) : ""}</span><br>
+      <span class="small muted">${esc([r.scode, r.ppa].filter(Boolean).join(" · "))}</span><br>
+      <a class="small" href="tel:${esc(r.phone)}">${esc(r.phone)}</a> <span class="small muted">${esc(when)}</span>
+      <div class="acts" style="margin-top:10px">
+        ${r.stay === "yes" && r.status !== "approved" ? `<button class="btn btn-solid btn-sm" type="button" data-act="moveIn" data-id="${esc(r.id)}">Move into lodge</button>` : ""}
+        ${r.stay !== "yes" && r.status !== "approved" ? `<button class="btn btn-solid btn-sm" type="button" data-act="regStatus" data-id="${esc(r.id)}" data-val="approved">Mark approved</button>` : ""}
+        ${r.status !== "waitlist" && r.status !== "approved" ? `<button class="btn btn-out btn-sm" type="button" data-act="regStatus" data-id="${esc(r.id)}" data-val="waitlist">Waitlist</button>` : ""}
+        ${r.status !== "declined" && r.status !== "approved" ? `<button class="btn btn-out btn-sm" type="button" data-act="regStatus" data-id="${esc(r.id)}" data-val="declined">Decline</button>` : ""}
+        <a class="btn btn-out btn-sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(r.phone)}">WhatsApp</a>
+        <button class="btn btn-danger btn-sm" type="button" data-act="regDel" data-id="${esc(r.id)}">Delete</button>
+      </div></div></div>`;
+  }).join("") : `<p class="empty">No registration requests yet.</p>`;
+}
+
+const M_STATUS = ["pending", "approved", "muted", "removed"];
+function renderMembers(){
+  const order = { pending: 0, approved: 1, muted: 2, removed: 3 };
+  const rows = [...members].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || byName(a, b));
+  $("#memberList").innerHTML = rows.length ? rows.map(m => `
+    <div class="row">
+      <div class="main"><strong>${esc(m.name)}</strong> <span class="chip">${esc(m.gender)}</span><br>
+        <span class="small muted">${esc(m.phone || "No phone")}</span></div>
+      <select data-member="${esc(m.id)}" aria-label="Status for ${esc(m.name)}" style="width:auto">
+        ${M_STATUS.map(s => `<option value="${s}" ${m.status === s ? "selected" : ""}>${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}
+      </select>
+    </div>`).join("") : `<p class="empty">Nobody has signed up for the chat yet.</p>`;
+}
+
+function renderItemsDraft(){
+  $("#itemsDraft").innerHTML = itemsDraft.length ? itemsDraft.map((it, i) => `
+    <div class="row" style="align-items:center">
+      <label class="check" style="margin:0"><input type="checkbox" data-act="toggleItem" data-i="${i}" ${it.have ? "checked" : ""}> ${esc(it.name)}</label>
+      <button class="btn btn-danger btn-sm" type="button" data-act="removeItem" data-i="${i}">Remove</button>
+    </div>`).join("") : `<p class="empty">No items yet.</p>`;
+}
+
+function fillForms(){
+  const c = conf();
+  $("#bedBT").value = c.lodges.brothers.total; $("#bedBE").value = c.lodges.brothers.extra || 0;
+  $("#bedST").value = c.lodges.sisters.total;  $("#bedSE").value = c.lodges.sisters.extra || 0;
+  itemsDraft = c.items.map(i => ({ ...i })); renderItemsDraft();
+  $("#setAmount").value = c.dues.amount; $("#setBank").value = c.dues.bank;
+  $("#setAccName").value = c.dues.accountName; $("#setAccNum").value = c.dues.accountNumber;
+  $("#setWa").value = c.whatsappNumber; $("#setGroup").value = c.groupLink || "";
+  $("#setRules").value = c.rules.join("\n");
+  $("#myName").value = fb.auth.currentUser?.displayName || "";
+  formsFilled = true;
+}
+
+/* ---------- Actions ---------- */
+const act = {
+  goto(d){ openTab(d.tab); },
+  async delPost(d){
+    if (!confirm("Delete this announcement?")) return;
+    await run(() => saveConfig({ announcements: conf().announcements.filter(a => a.id !== d.id) }), "Deleted");
+  },
+  async pinPost(d){
+    await run(() => saveConfig({ announcements: conf().announcements.map(a => a.id === d.id ? { ...a, pinned: !a.pinned } : a) }));
+  },
+  async delRes(d){
+    const r = residents.find(x => x.id === d.id);
+    if (!r || !confirm(`Remove ${r.name} from the lodge?`)) return;
+    await run(async () => { await fb.deleteDoc(fb.doc(fb.db, "residents", d.id)); await syncLodges(); }, "Removed");
+  },
+  async toggleDue(d){
+    const r = residents.find(x => x.id === d.id); if (!r) return;
+    const mk = monthKey($("#dueMonth").value || monthNow());
+    await run(() => fb.updateDoc(fb.doc(fb.db, "residents", d.id), { ["dues." + mk]: !r.dues?.[mk] }));
+  },
+  async moveIn(d){
+    const r = regs.find(x => x.id === d.id); if (!r) return;
+    if (!confirm(`Move ${r.fname} into the lodge?`)) return;
+    await run(async () => {
+      await fb.addDoc(fb.collection(fb.db, "residents"), {
+        name: r.fname, gender: r.gender, stateCode: r.scode || "", phone: r.phone || "",
+        ppa: r.ppa || "", moveIn: r.arrival || "", dues: {}, createdAt: fb.serverTimestamp()
+      });
+      await fb.updateDoc(fb.doc(fb.db, "registrations", d.id), { status: "approved" });
+      await syncLodges();
+    }, "Moved into the lodge");
+  },
+  async regStatus(d){
+    await run(() => fb.updateDoc(fb.doc(fb.db, "registrations", d.id), { status: d.val }));
+  },
+  async regDel(d){
+    if (!confirm("Delete this registration for good?")) return;
+    await run(() => fb.deleteDoc(fb.doc(fb.db, "registrations", d.id)), "Deleted");
+  },
+  removeItem(d){ itemsDraft.splice(Number(d.i), 1); renderItemsDraft(); },
+  toggleItem(d, el){ itemsDraft[Number(d.i)].have = el.checked; }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b && act[b.dataset.act]) act[b.dataset.act](b.dataset, b);
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("select[data-member]");
+  if (s) run(() => fb.updateDoc(fb.doc(fb.db, "members", s.dataset.member), { status: s.value }), "Updated");
+});
+
+/* tabs */
+function openTab(name){
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  $$(".tab").forEach(t => t.hidden = (t.id !== "tab-" + name));
+  window.scrollTo(0, 0);
+}
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (b) openTab(b.dataset.tab);
+});
+
+/* posts */
+$("#postText").addEventListener("input", e => $("#postCount").textContent = e.target.value.length);
+$("#postBtn").addEventListener("click", () => {
+  const text = $("#postText").value.trim();
+  if (!text){ toast("Write the announcement first."); return; }
+  const item = { id: Date.now().toString(36), text, date: todayStr(), pinned: $("#postPin").checked };
+  run(async () => {
+    await saveConfig({ announcements: [item, ...conf().announcements] });
+    $("#postText").value = ""; $("#postPin").checked = false; $("#postCount").textContent = "0";
+  }, "Posted to the website");
+});
+
+/* beds */
+const bedVals = () => ({
+  bt: Math.max(0, Number($("#bedBT").value) || 0), be: Math.max(0, Number($("#bedBE").value) || 0),
+  st: Math.max(0, Number($("#bedST").value) || 0), se: Math.max(0, Number($("#bedSE").value) || 0)
+});
+$("#saveBeds").addEventListener("click", () => run(() => saveConfig({ lodges: lodgesPayload(bedVals()) }), "Beds updated on the website"));
+$("#recount").addEventListener("click", () => run(async () => { await syncLodges(); fillForms(); }, "Recounted"));
+
+/* residents */
+$("#resSearch").addEventListener("input", renderResidents);
+$("#resForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#rName").value.trim(), gender = $("#rGender").value;
+  if (!name || !gender){ $("#resErr").textContent = "Name and gender are required."; return; }
+  $("#resErr").textContent = "";
+  run(async () => {
+    await fb.addDoc(fb.collection(fb.db, "residents"), {
+      name, gender, stateCode: $("#rCode").value.trim(), phone: $("#rPhone").value.trim(),
+      ppa: $("#rPpa").value.trim(), moveIn: $("#rMove").value, dues: {}, createdAt: fb.serverTimestamp()
+    });
+    await syncLodges();
+    e.target.reset();
+  }, "Added to the lodge");
+});
+$("#copyRes").addEventListener("click", () => {
+  const lines = [...residents].sort(byName).map((r, i) => `${i + 1}. ${r.name} (${r.gender}) ${r.phone || ""}`.trim());
+  copyText(`Lodge residents (${residents.length})\n` + lines.join("\n"), "List copied");
+});
+$("#csvRes").addEventListener("click", () => {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Name","Gender","State code","Phone","PPA","Move-in"].map(q).join(",")]
+    .concat([...residents].sort(byName).map(r => [r.name, r.gender, r.stateCode, r.phone, r.ppa, r.moveIn].map(q).join(",")));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "lodge-residents.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* dues */
+$("#dueMonth").value = monthNow();
+$("#dueMonth").addEventListener("change", renderDues);
+$("#copyUnpaid").addEventListener("click", () => {
+  const mk = monthKey($("#dueMonth").value || monthNow());
+  const lines = [...residents].sort(byName).filter(r => !r.dues?.[mk]).map((r, i) => `${i + 1}. ${r.name}`);
+  copyText(lines.length ? `Dues not yet paid (${$("#dueMonth").value}):\n` + lines.join("\n") : "Everyone has paid.", "List copied");
+});
+
+/* settings */
+$("#addItem").addEventListener("click", () => {
+  const v = $("#newItem").value.trim(); if (!v) return;
+  itemsDraft.push({ name: v, have: true }); $("#newItem").value = ""; renderItemsDraft();
+});
+$("#saveSettings").addEventListener("click", () => {
+  const rules = $("#setRules").value.split("\n").map(s => s.trim()).filter(Boolean);
+  run(() => saveConfig({
+    items: itemsDraft, rules,
+    whatsappNumber: digits($("#setWa").value),
+    groupLink: $("#setGroup").value.trim(),
+    dues: {
+      amount: Number($("#setAmount").value) || 0, bank: $("#setBank").value.trim(),
+      accountName: $("#setAccName").value.trim(), accountNumber: $("#setAccNum").value.trim()
+    }
+  }), "Settings saved");
+});
+$("#saveMyName").addEventListener("click", () => {
+  const n = $("#myName").value.trim(); if (!n) return;
+  run(() => fb.updateProfile(fb.auth.currentUser, { displayName: n }), "Chat name saved");
+});
+
+/* ---------- Auth ---------- */
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#loginErr"); err.textContent = "";
+  try { await fb.signInWithEmailAndPassword(fb.auth, $("#email").value.trim(), $("#pw").value); }
+  catch { err.textContent = "Wrong email or password. Try again."; }
+});
+$("#forgot").addEventListener("click", async () => {
+  const email = $("#email").value.trim(); const err = $("#loginErr");
+  if (!email){ err.textContent = "Type your email first, then tap this again."; return; }
+  try { await fb.sendPasswordResetEmail(fb.auth, email); err.textContent = ""; toast("Password reset email sent"); }
+  catch { err.textContent = "Could not send the reset email. Check the address."; }
+});
+$("#outBtn").addEventListener("click", () => fb.signOut(fb.auth));
+$("#copyUid").addEventListener("click", () => copyText($("#myUid").textContent, "ID copied"));
+
+function listen(){
+  const err = () => toast("Lost connection to the database.");
+  unsubs.push(fb.onSnapshot(configRef(), s => {
+    cfg = s.exists() ? s.data() : {};
+    if (!formsFilled) fillForms();
+    renderAll();
+  }, err));
+  unsubs.push(fb.onSnapshot(fb.collection(fb.db, "residents"), s => {
+    residents = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
+  }, err));
+  unsubs.push(fb.onSnapshot(fb.query(fb.collection(fb.db, "registrations"), fb.orderBy("createdAt", "desc")), s => {
+    regs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
+  }, err));
+  unsubs.push(fb.onSnapshot(fb.collection(fb.db, "members"), s => {
+    members = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
+  }, err));
+}
+
+function start(){
+  fb.onAuthStateChanged(fb.auth, async user => {
+    unsubs.forEach(u => u()); unsubs = []; formsFilled = false;
+    if (!user){ show("login"); return; }
+    try { await fb.getDocs(fb.query(fb.collection(fb.db, "residents"), fb.limit(1))); }
+    catch {
+      $("#myUid").textContent = user.uid;
+      show("denied"); return;
+    }
+    show("app"); listen();
+  });
+}
+
+if (!fb || !fb.configured) show("setup"); else start();
+</script>
+</body>
+</html>
