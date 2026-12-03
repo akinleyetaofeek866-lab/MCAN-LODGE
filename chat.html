@@ -6,6 +6,17 @@
 <title>Lodge chat</title>
 <meta name="theme-color" content="#0B4F3F">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Shows any hidden error on the page so problems are easy to see */
+window.__showErr = function(msg){
+  var b = document.getElementById("fatal");
+  if (b){ b.hidden = false; b.textContent = "Problem: " + msg; }
+};
+window.addEventListener("error", function(e){ window.__showErr(e.message || "script error"); });
+window.addEventListener("unhandledrejection", function(e){
+  window.__showErr((e.reason && (e.reason.code || e.reason.message)) || "unknown error");
+});
+</script>
 <style>
 :root{
   --bg:#F2F7F4;--surface:#FFFFFF;--ink:#10261F;--muted:#4B6158;--line:#D3E2DA;
@@ -26,6 +37,7 @@ h2{font-size:1.6rem}
 p{margin:0 0 1em}
 a{color:var(--green-2)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.fatal{background:#A32A2A;color:#fff;padding:10px 14px;font-size:.9rem;word-break:break-word;flex:none}
 .bar{background:var(--green);color:var(--on-green);flex:none}
 .bar .in{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 14px;max-width:760px;margin:0 auto;width:100%}
 .brand{font-family:var(--serif);font-weight:700;font-size:1.2rem}
@@ -92,6 +104,12 @@ input[type=text],input[type=tel],input[type=email],input[type=password],select,t
     </div>
   </div>
 </header>
+<div class="fatal" id="fatal" hidden></div>
+
+<!-- Loading -->
+<div class="page" id="vLoading">
+  <p class="muted" id="loadMsg">Loading the chat...</p>
+</div>
 
 <!-- Not set up -->
 <div class="page" id="vSetup" hidden>
@@ -176,21 +194,32 @@ input[type=text],input[type=tel],input[type=email],input[type=password],select,t
 <script type="module">
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const codeOf = e => (e && (e.code || e.message)) || "error";
 function toast(msg){
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 3200);
 }
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
-let fb = null;
-try { fb = await import("./firebase.js"); } catch { fb = null; }
-
-const views = { setup: $("#vSetup"), auth: $("#vAuth"), finish: $("#vFinish"), pending: $("#vPending"), blocked: $("#vBlocked"), chat: $("#chat") };
+const views = {
+  loading: $("#vLoading"), setup: $("#vSetup"), auth: $("#vAuth"), finish: $("#vFinish"),
+  pending: $("#vPending"), blocked: $("#vBlocked"), chat: $("#chat")
+};
 function show(v){
   for (const k in views) views[k].hidden = (k !== v);
-  $("#outBtn").hidden = (v === "auth" || v === "setup");
+  $("#outBtn").hidden = (v === "auth" || v === "setup" || v === "loading");
 }
+function stuck(msg){ $("#loadMsg").textContent = msg; show("loading"); }
+setTimeout(() => {
+  if (!views.loading.hidden){
+    $("#loadMsg").textContent = "Still loading. This can take a while on a slow connection. If nothing changes, check your internet and reload the page.";
+  }
+}, 10000);
+
+let fb = null;
+try { fb = await import("./firebase.js"); } catch (e) { fb = null; console.error(e); }
 
 const ROOM_LABEL = { brothers: "Brothers", sisters: "Sisters", executives: "Ask the executives" };
 let joining = false;
@@ -242,7 +271,7 @@ $("#joinForm").addEventListener("submit", async e => {
     console.error(ex);
     err.textContent = (ex && ex.code === "auth/email-already-in-use")
       ? "That email already has an account. Use Sign in instead."
-      : "Could not create your account. Check your details and internet.";
+      : "Could not create your account (" + codeOf(ex) + "). Check your details and internet.";
   }
 });
 
@@ -255,7 +284,7 @@ $("#finishForm").addEventListener("submit", async e => {
     await fb.setDoc(fb.doc(fb.db, "members", fb.auth.currentUser.uid), {
       name, gender, phone: $("#fPhone").value.trim(), status: "pending", createdAt: fb.serverTimestamp()
     });
-  }catch(ex){ console.error(ex); err.textContent = "Could not send. Try again."; }
+  }catch(ex){ console.error(ex); err.textContent = "Could not send (" + codeOf(ex) + "). Try again."; }
 });
 
 $("#outBtn").addEventListener("click", () => fb.signOut(fb.auth));
@@ -263,8 +292,18 @@ $("#outBtn").addEventListener("click", () => fb.signOut(fb.auth));
 /* ---------- Route after sign in ---------- */
 async function route(user){
   if (unsubMember){ unsubMember(); unsubMember = null; }
+  stuck("Checking your account...");
   let admin = false;
-  try { await fb.getDocs(fb.query(fb.collection(fb.db, "residents"), fb.limit(1))); admin = true; } catch {}
+  try {
+    await withTimeout(fb.getDocs(fb.query(fb.collection(fb.db, "residents"), fb.limit(1))), 12000);
+    admin = true;
+  } catch (e) {
+    if (!(e && e.code === "permission-denied")){
+      console.error(e);
+      stuck("Could not reach the database (" + codeOf(e) + "). Check your internet and reload the page.");
+      return;
+    }
+  }
   if (admin){
     openChat({ uid: user.uid, name: user.displayName || "Executive", admin: true, muted: false,
                rooms: ["brothers", "sisters", "executives"] });
@@ -277,7 +316,7 @@ async function route(user){
     if (m.status === "removed"){ show("blocked"); return; }
     const rooms = m.gender === "Sister" ? ["sisters", "executives"] : ["brothers", "executives"];
     openChat({ uid: user.uid, name: m.name, admin: false, muted: m.status === "muted", rooms });
-  }, () => toast("Could not load your membership."));
+  }, e => stuck("Could not load your membership (" + codeOf(e) + ")."));
 }
 
 /* ---------- Chat ---------- */
@@ -313,7 +352,10 @@ function subscribe(){
       const msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
       renderMsgs(msgs, thisRoom);
     },
-    () => { $("#msgs").innerHTML = `<p class="empty">Could not load messages. Check your internet or ask the executives for access.</p>`; }
+    e => {
+      console.error(e);
+      $("#msgs").innerHTML = `<p class="empty">Could not load messages (${esc(codeOf(e))}). Check your internet, or ask the executives to check the security rules.</p>`;
+    }
   );
 }
 
@@ -346,7 +388,7 @@ $("#msgs").addEventListener("click", async e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
   if (!confirm("Delete this message?")) return;
   try { await fb.deleteDoc(fb.doc(fb.db, "rooms", b.dataset.room, "messages", b.dataset.del)); }
-  catch { toast("Could not delete the message."); }
+  catch (ex) { toast("Could not delete the message (" + codeOf(ex) + ")."); }
 });
 
 let lastSent = 0;
@@ -367,7 +409,7 @@ $("#composer").addEventListener("submit", async e => {
     const m = $("#msgs"); m.scrollTop = m.scrollHeight;
   }catch(ex){
     console.error(ex);
-    toast("Message not sent. Check your internet.");
+    toast("Message not sent (" + codeOf(ex) + ").");
   }
   btn.disabled = false; box.focus();
 });
@@ -375,4 +417,30 @@ $("#msgBox").addEventListener("input", e => {
   e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 130) + "px";
 });
 $("#msgBox").addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey
+  if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(hover: hover)").matches){
+    e.preventDefault(); $("#composer").requestSubmit();
+  }
+});
+
+/* ---------- Start ---------- */
+function start(){
+  try{
+    fb.onAuthStateChanged(fb.auth, user => {
+      if (unsubMember){ unsubMember(); unsubMember = null; }
+      if (unsubMsgs){ unsubMsgs(); unsubMsgs = null; }
+      session = null; sessionKey = ""; room = null;
+      if (!user){ show("auth"); return; }
+      if (joining) return;
+      route(user);
+    });
+  }catch(e){
+    console.error(e);
+    stuck("Could not start the chat (" + codeOf(e) + ").");
+  }
+}
+if (!fb) stuck("Could not load the chat tools. Check your internet and reload the page.");
+else if (!fb.configured) show("setup");
+else start();
+</script>
+</body>
+</html>
