@@ -1,16 +1,15 @@
 /* =========================================================
    FIREBASE SETTINGS
-   Paste your own values from Firebase (see FIREBASE-SETUP.md).
    These values are NOT secret. Your data is protected by the
    security rules, not by hiding this block.
    ========================================================= */
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBA5mF_2PEa2BRkKdG9FGK6hWI7CWBOGak",
+  authDomain: "mcan-lodge.firebaseapp.com",
+  projectId: "mcan-lodge",
+  storageBucket: "mcan-lodge.firebasestorage.app",
+  messagingSenderId: "1081898182214",
+  appId: "1:1081898182214:web:0fff94076f696f5cff0c47"
 };
 /* ======================= END OF SETTINGS ======================= */
 
